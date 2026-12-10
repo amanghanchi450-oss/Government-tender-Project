@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Overview | Government Tender Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">PROCUREMENT INTELLIGENCE</div>
+    <h1>Tender overview</h1>
+    <p class="muted">Monitor public notices and keep upcoming deadlines in view.</p>
+  </div>
+  <div class="heading-actions">
+    <span class="updated-label">Last updated <strong>{{ last_updated|replace('T', ' ') if last_updated else 'Not collected yet' }}</strong></span>
+    <form method="post" action="{{ url_for('collect') }}">
+      <button class="button button-primary" type="submit"><span aria-hidden="true">↻</span> Collect latest</button>
+    </form>
+  </div>
+</div>
+
+<div class="sample-notice"><span class="notice-icon">i</span><span><strong>Demonstration data is included.</strong> Rows marked SAMPLE are fictional examples for preview only, not real tenders. Configure a public official feed to collect live notices.</span></div>
+
+<section class="stats-grid" aria-label="Tender statistics">
+  <article class="stat-card"><div class="stat-top"><span>Total tenders</span><span class="stat-icon navy">▤</span></div><strong class="stat-number">{{ stats.total }}</strong><small>Records in this workspace</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Open tenders</span><span class="stat-icon green">↗</span></div><strong class="stat-number">{{ stats.open }}</strong><small>Closing in more than 7 days</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Closing soon</span><span class="stat-icon amber">◷</span></div><strong class="stat-number">{{ stats.closing_soon }}</strong><small>Deadline within 7 days</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Closed tenders</span><span class="stat-icon gray">✓</span></div><strong class="stat-number">{{ stats.closed }}</strong><small>Past the closing date</small></article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div><h2>Recent tenders</h2><p>Search and filter collected public notices.</p></div>
+    <a class="button button-secondary" href="{{ url_for('tenders') }}">View all tenders <span aria-hidden="true">→</span></a>
+  </div>
+  <form class="filter-form" method="get" action="{{ url_for('index') }}">
+    <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="search" value="{{ filters.get('search', '') }}" placeholder="Search title, reference or department" aria-label="Search tenders"></label>
+    <select name="department" aria-label="Filter by department">
+      <option value="">All departments</option>
+      {% for department in departments %}<option value="{{ department }}" {% if filters.get('department') == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+    </select>
+    <select name="location" aria-label="Filter by location">
+      <option value="">All locations</option>
+      {% for location in locations %}<option value="{{ location }}" {% if filters.get('location') == location %}selected{% endif %}>{{ location }}</option>{% endfor %}
+    </select>
+    <input type="search" name="keyword" value="{{ filters.get('keyword', '') }}" placeholder="Keyword" aria-label="Filter by keyword">
+    <input type="date" name="closing_from" value="{{ filters.get('closing_from', '') }}" aria-label="Closing date from">
+    <input type="date" name="closing_to" value="{{ filters.get('closing_to', '') }}" aria-label="Closing date to">
+    <button class="button button-dark" type="submit">Filter</button>
+    {% if filters %}<a class="clear-link" href="{{ url_for('index') }}">Clear</a>{% endif %}
+  </form>
+  {% include "_tender_table.html" %}
+</section>
+{% endblock %}

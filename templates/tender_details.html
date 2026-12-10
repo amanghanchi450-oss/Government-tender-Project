@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tender details | Government Tender Tracker{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('tenders') }}">All tenders</a> <span>/</span> Details{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">TENDER RECORD</div><h1>Tender details</h1><p class="muted">Record information as provided by the configured source.</p></div>
+  <a class="button button-secondary" href="{{ url_for('tenders') }}">← Back to tenders</a>
+</div>
+<article class="detail-card">
+  {% if tender.is_sample %}<div class="sample-notice"><span class="notice-icon">i</span><span><strong>Demonstration record.</strong> This fictional sample is not a real tender notice.</span></div>{% endif %}
+  <div class="detail-title"><div><span class="eyebrow">TENDER TITLE</span><h2>{{ tender.title }}</h2></div><span class="badge {% if tender.status == OPEN %}badge-open{% elif tender.status == CLOSING_SOON %}badge-soon{% elif tender.status == CLOSED %}badge-closed{% else %}badge-review{% endif %}">{{ tender.status }}</span></div>
+  <dl class="detail-grid">
+    <div><dt>Department</dt><dd>{{ tender.department or 'Not provided by source' }}</dd></div>
+    <div><dt>Reference number</dt><dd>{{ tender.reference_number or 'Not provided by source' }}</dd></div>
+    <div><dt>Location</dt><dd>{{ tender.location or 'Not provided by source' }}</dd></div>
+    <div><dt>Publication date</dt><dd>{{ tender.publication_date or 'Not provided by source' }}</dd></div>
+    <div><dt>Closing date</dt><dd>{{ tender.closing_date or 'Not provided by source' }}</dd></div>
+    <div><dt>Collection timestamp</dt><dd>{{ tender.collected_at }}</dd></div>
+  </dl>
+  <div class="source-row"><div><strong>Official source</strong><span>{% if tender.source_url %}Open the original notice to verify all details.{% else %}No source URL was provided for this record.{% endif %}</span></div>{% if tender.source_url %}<a class="button button-primary" href="{{ tender.source_url }}" target="_blank" rel="noopener noreferrer">Open official source ↗</a>{% endif %}</div>
+</article>
+{% endblock %}

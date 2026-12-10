@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}All tenders | Government Tender Tracker{% endblock %}
+{% block breadcrumb %}All tenders{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">NOTICE REGISTER</div><h1>All tenders</h1><p class="muted">Browse and export public tender records.</p></div>
+  <a class="button button-primary" href="{{ url_for('export_csv', **filters) }}">⇩ Export filtered CSV</a>
+</div>
+<section class="panel">
+  <form class="filter-form" method="get" action="{{ url_for('tenders') }}">
+    <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="search" value="{{ filters.get('search', '') }}" placeholder="Search title, reference or department" aria-label="Search tenders"></label>
+    <select name="department" aria-label="Filter by department"><option value="">All departments</option>{% for department in departments %}<option value="{{ department }}" {% if filters.get('department') == department %}selected{% endif %}>{{ department }}</option>{% endfor %}</select>
+    <select name="location" aria-label="Filter by location"><option value="">All locations</option>{% for location in locations %}<option value="{{ location }}" {% if filters.get('location') == location %}selected{% endif %}>{{ location }}</option>{% endfor %}</select>
+    <input type="search" name="keyword" value="{{ filters.get('keyword', '') }}" placeholder="Keyword" aria-label="Filter by keyword">
+    <input type="date" name="closing_from" value="{{ filters.get('closing_from', '') }}" aria-label="Closing date from">
+    <input type="date" name="closing_to" value="{{ filters.get('closing_to', '') }}" aria-label="Closing date to">
+    <button class="button button-dark" type="submit">Filter</button>
+    {% if filters %}<a class="clear-link" href="{{ url_for('tenders') }}">Clear</a>{% endif %}
+  </form>
+  {% include "_tender_table.html" %}
+</section>
+{% endblock %}

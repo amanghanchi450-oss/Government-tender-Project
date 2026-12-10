@@ -1,0 +1,19 @@
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>TENDER NOTICE</th><th>DEPARTMENT / LOCATION</th><th>REFERENCE NO.</th><th>CLOSING DATE</th><th>STATUS</th><th></th></tr></thead>
+    <tbody>
+      {% for tender in tenders %}
+      <tr>
+        <td><div class="tender-title"><a href="{{ url_for('tender_details', tender_id=tender.id) }}">{{ tender.title }}</a>{% if tender.is_sample %}<span class="sample-tag">SAMPLE</span>{% endif %}</div><span class="cell-sub">Published {{ tender.publication_date or 'Date not provided' }}</span></td>
+        <td><strong class="cell-primary">{{ tender.department or 'Not provided' }}</strong><span class="cell-sub">{{ tender.location or 'Location not provided' }}</span></td>
+        <td class="reference">{{ tender.reference_number or '—' }}</td>
+        <td>{{ tender.closing_date or 'Date not provided' }}</td>
+        <td><span class="badge {% if tender.status == OPEN %}badge-open{% elif tender.status == CLOSING_SOON %}badge-soon{% elif tender.status == CLOSED %}badge-closed{% else %}badge-review{% endif %}">{{ tender.status }}</span></td>
+        <td><a class="row-action" href="{{ url_for('tender_details', tender_id=tender.id) }}" aria-label="View details for {{ tender.title }}">View <span aria-hidden="true">→</span></a></td>
+      </tr>
+      {% else %}
+      <tr><td class="empty-state" colspan="6"><strong>No tenders match these filters.</strong><span>Adjust your search or collect records from a configured public feed.</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
